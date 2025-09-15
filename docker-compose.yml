@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  ncsa-dr:
+    build: .
+    container_name: ncsa-dr-bot
+    restart: unless-stopped
+    environment:
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
+      - DISCORD_GUILD_ID=${DISCORD_GUILD_ID}
+      - DISCORD_SUMMARY_CHANNEL_ID=${DISCORD_SUMMARY_CHANNEL_ID}
+      - CHANNEL_ALLOWLIST=${CHANNEL_ALLOWLIST:-}
+      - CHANNEL_DENYLIST=${CHANNEL_DENYLIST:-}
+      - USER_DENYLIST=${USER_DENYLIST:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.0-flash-exp}
+      - MAX_TOKENS_PER_SUMMARY=${MAX_TOKENS_PER_SUMMARY:-4000}
+      - TEMPERATURE=${TEMPERATURE:-0.7}
+      - TZ=${TZ:-Asia/Taipei}
+      - SUMMARY_TIME=${SUMMARY_TIME:-23:59}
+      - STORE_RETENTION_DAYS=${STORE_RETENTION_DAYS:-30}
+      - HEALTH_CHECK_PORT=${HEALTH_CHECK_PORT:-8080}
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    ports:
+      - "${HEALTH_CHECK_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

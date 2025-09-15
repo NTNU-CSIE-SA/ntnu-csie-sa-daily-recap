@@ -1,0 +1,35 @@
+[Unit]
+Description=NCSA-DR Daily Recap Bot (native)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ncsa-dr
+Group=ncsa-dr
+WorkingDirectory=/opt/ntnu-csie-sa-daily-recap
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Taipei
+EnvironmentFile=-/etc/ntnu-csie-sa-daily-recap.env
+ExecStart=/opt/ntnu-csie-sa-daily-recap/.venv/bin/python -m src.bot.main
+Restart=on-failure
+RestartSec=5s
+# Hardening（保留網路、限制檔案系統寫入範圍）
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictRealtime=true
+RestrictNamespaces=true
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_INET AF_INET6
+ReadWritePaths=/opt/ntnu-csie-sa-daily-recap/data /opt/ntnu-csie-sa-daily-recap/logs
+
+[Install]
+WantedBy=multi-user.target
